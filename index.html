@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Workload Estimator 3.1 — University of Tennessee</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tn-orange: #FF8200;
+    --tn-orange-dark: #E07400;
+    --tn-orange-light: #FFF3E0;
+    --smokey-gray: #4B4B4B;
+    --smokey-gray-light: #6B6B6B;
+    --smokey-gray-lighter: #E8E8E8;
+    --white: #FFFFFF;
+    --bg: #F5F5F5;
+    --card-shadow: 0 2px 8px rgba(75, 75, 75, 0.10);
+    --card-shadow-hover: 0 4px 16px rgba(75, 75, 75, 0.15);
+    --radius: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--smokey-gray);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    background: var(--smokey-gray);
+    color: var(--white);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+  .header-top {
+    background: var(--tn-orange);
+    height: 6px;
+  }
+  .header-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .utk-logo img {
+    height: 50px;
+    width: auto;
+    border-radius: 4px;
+  }
+  .header-divider {
+    width: 2px;
+    height: 44px;
+    background: rgba(255,255,255,0.25);
+  }
+  .header-titles {
+    display: flex;
+    flex-direction: column;
+  }
+  .header-titles h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+  }
+  .header-titles .subtitle {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.75);
+    margin-top: 2px;
+  }
+  .header-estimates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(116px, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    margin-left: auto;
+    min-width: 380px;
+  }
+  .header-estimate {
+    min-width: 116px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-left: 3px solid var(--tn-orange);
+    border-radius: 6px;
+  }
+  .header-estimate-label {
+    display: block;
+    color: rgba(255,255,255,0.72);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .header-estimate-value {
+    display: block;
+    color: var(--white);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  .header-estimate.total .header-estimate-value {
+    font-size: 24px;
+  }
+  .header-estimate-value .unit {
+    color: rgba(255,255,255,0.68);
+    font-size: 11px;
+    font-weight: 400;
+    margin-left: 3px;
+  }
+
+  /* ─── Info bar ─── */
+  .info-bar {
+    background: var(--tn-orange-light);
+    border-bottom: 1px solid #FFD9A8;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--smokey-gray);
+  }
+  .rating-line {
+    flex-basis: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rating-line.under { color: #2E7D32; }
+  .rating-line.on-target { color: #1565C0; }
+  .rating-line.over { color: #E65100; }
+  .rating-line.heavy { color: #C62828; }
+  .rating-label {
+    font-weight: 700;
+  }
+  .rating-status {
+    font-weight: 700;
+  }
+  .btn-report {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    background: var(--smokey-gray);
+    color: var(--white);
+    border: none;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .btn-report:hover { background: #333; }
+  .info-bar a {
+    color: var(--smokey-gray);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tn-orange);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .info-bar a:hover { text-decoration-color: var(--smokey-gray); }
+
+  /* ─── Main Layout ─── */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 32px 40px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: var(--card-shadow-hover); }
+
+  .card-header {
+    background: var(--smokey-gray);
+    color: var(--white);
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .card-body { padding: 20px; }
+
+  /* ─── Form Elements ─── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--smokey-gray);
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--smokey-gray-lighter);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--smokey-gray);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--tn-orange);
+    box-shadow: 0 0 0 3px rgba(255, 130, 0, 0.12);
+  }
+  input:invalid {
+    border-color: #C62828;
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.10);
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234B4B4B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+    cursor: pointer;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--smokey-gray-lighter);
+    margin: 16px 0;
+  }
+
+  /* ─── Checkbox ─── */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .check-row input[type="checkbox"] {
+    accent-color: var(--tn-orange);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  /* ─── Estimate Readout ─── */
+  .rate-display {
+    background: var(--tn-orange-light);
+    border-radius: 6px;
+    border-left: 3px solid var(--tn-orange);
+    padding: 10px 14px;
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--smokey-gray);
+  }
+  .rate-display .rate-value {
+    font-weight: 700;
+    color: var(--smokey-gray);
+    font-size: 15px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Carnegie guidance bar */
+  .guidance {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .guidance.under { background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; }
+  .guidance.on-target { background: #E3F2FD; color: #1565C0; border: 1px solid #BBDEFB; }
+  .guidance.over { background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2; }
+  .guidance.heavy { background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2; }
+  .guidance strong { display: block; margin-bottom: 2px; }
+
+  [hidden] { display: none !important; }
+
+  /* ─── Manual adjust toggle area ─── */
+  .manual-section {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .manual-section.open {
+    max-height: 100px;
+    opacity: 1;
+    margin-top: 10px;
+  }
+
+  /* Conditional section */
+  .conditional {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .conditional.open {
+    max-height: 120px;
+    opacity: 1;
+    margin-top: 10px;
+  }
+
+  /* ─── Printable Report ─── */
+  .report-panel {
+    max-width: 900px;
+    margin: 0 auto 40px;
+    padding: 0 32px;
+  }
+  .report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    background: var(--white);
+    color: var(--smokey-gray);
+    border: 1.5px solid var(--smokey-gray-lighter);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    border-color: var(--smokey-gray);
+  }
+  .report-page {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 40px;
+  }
+  .report-page h2 {
+    font-size: 18px;
+    color: var(--smokey-gray);
+    border-bottom: 1px solid var(--smokey-gray-lighter);
+    padding-bottom: 6px;
+    margin: 28px 0 14px;
+  }
+  .report-header-block {
+    border-bottom: 3px solid var(--tn-orange);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+  .report-header-block h1 {
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .report-meta {
+    color: var(--smokey-gray-light);
+    font-size: 14px;
+  }
+  .summary-box {
+    background: #F8F8F8;
+    border: 1px solid #DDD;
+    border-left: 5px solid var(--tn-orange);
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+  }
+  .summary-row.total {
+    border-top: 2px solid var(--smokey-gray);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .guidance-line {
+    color: var(--smokey-gray-light);
+    font-size: 14px;
+    font-style: italic;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .detail-table td {
+    padding: 5px 0;
+    font-size: 14px;
+    vertical-align: top;
+  }
+  .detail-table td:first-child {
+    color: var(--smokey-gray-light);
+    width: 55%;
+  }
+  .detail-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+  }
+  .section-total {
+    text-align: right;
+    font-weight: 700;
+    font-size: 15px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--smokey-gray-lighter);
+  }
+  .footer-report {
+    margin-top: 42px;
+    padding-top: 18px;
+    border-top: 2px solid var(--smokey-gray-lighter);
+    font-size: 12px;
+    color: var(--smokey-gray-light);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* ─── Footer ─── */
+  .footer {
+    background: var(--smokey-gray);
+    color: rgba(255,255,255,0.7);
+    padding: 28px 32px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .footer a {
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-color: var(--tn-orange);
+    text-underline-offset: 3px;
+  }
+  .footer a:hover { text-decoration-color: var(--white); }
+  .footer .cc-badge {
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .footer .cc-badge img {
+    height: 28px;
+    vertical-align: middle;
+  }
+  .footer .separator {
+    margin: 0 8px;
+    opacity: 0.4;
+  }
+
+  /* ─── Math and Approach ─── */
+  .math-approach {
+    max-width: 980px;
+    margin: 0 auto 32px;
+    padding: 0 32px;
+  }
+  .math-approach details {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+  .math-approach summary {
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 16px 20px;
+    background: var(--smokey-gray);
+    color: var(--white);
+  }
+  .math-content {
+    padding: 20px;
+  }
+  .math-content h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .math-content h3 {
+    font-size: 15px;
+    margin: 18px 0 6px;
+  }
+  .math-content p,
+  .math-content li {
+    font-size: 14px;
+  }
+  .math-content ul {
+    margin: 8px 0 0 20px;
+  }
+  .math-formula {
+    background: var(--tn-orange-light);
+    border-left: 4px solid var(--tn-orange);
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    margin: 10px 0;
+    padding: 12px 14px;
+    white-space: normal;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .header-content {
+      align-items: flex-start;
+    }
+    .header-estimates {
+      width: 100%;
+      margin-left: 0;
+      min-width: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .header-content { padding: 14px 16px; }
+    .header-logo { gap: 10px; }
+    .header-divider { display: none; }
+    .utk-logo img { height: 42px; }
+    .main { padding: 20px 16px; }
+    .header-titles h1 { font-size: 18px; }
+    .header-estimates {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .header-estimate {
+      min-width: 0;
+      padding: 7px 8px;
+    }
+    .header-estimate-label {
+      font-size: 10px;
+    }
+    .header-estimate-value,
+    .header-estimate.total .header-estimate-value {
+      font-size: 16px;
+    }
+    .header-estimate-value .unit {
+      display: block;
+      margin-left: 0;
+      margin-top: 1px;
+    }
+    .rating-line { text-align: left; }
+    .report-panel { padding: 0 16px; }
+    .math-approach { padding: 0 16px; }
+    .report-page { padding: 24px 18px; }
+    .report-actions { justify-content: stretch; }
+    .report-actions button { flex: 1; justify-content: center; }
+  }
+  @media print {
+    body { background: var(--white); }
+    .header, .info-bar, .main, .math-approach, .footer, .report-actions { display: none !important; }
+    .report-panel {
+      display: block !important;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .report-page {
+      box-shadow: none;
+      border-radius: 0;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header">
+  <div class="header-top"></div>
+  <div class="header-content">
+    <div class="header-logo">
+      <div class="utk-logo">
+        <img src="https://international.utk.edu/wp-content/uploads/sites/86/2021/04/Power-T.jpg" alt="University of Tennessee, Knoxville">
+      </div>
+      <div class="header-divider"></div>
+      <div class="header-titles">
+        <h1>Course Workload Estimator</h1>
+        <span class="subtitle">Version 3.1 &mdash; Digital Learning, University of Tennessee</span>
+      </div>
+    </div>
+    <div class="header-estimates" aria-live="polite">
+      <div class="header-estimate total">
+        <span class="header-estimate-label">Total</span>
+        <span class="header-estimate-value" id="resultTotal">0<span class="unit">hrs/wk</span></span>
+      </div>
+      <div class="header-estimate">
+        <span class="header-estimate-label">Independent</span>
+        <span class="header-estimate-value" id="resultIndependent">0<span class="unit">hrs/wk</span></span>
+      </div>
+      <div class="header-estimate">
+        <span class="header-estimate-label">Contact</span>
+        <span class="header-estimate-value" id="resultContact">0<span class="unit">hrs/wk</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="info-bar">
+  <div id="guidanceBox" class="rating-line" aria-live="polite">
+    <span class="rating-label">Rating:</span>
+    <span class="rating-status">No Data</span>
+  </div>
+  <span>Estimate the time students will spend on your course using Carnegie-style research-based reading and writing rates.</span>
+  <button class="btn-secondary" id="resetBtn" type="button" title="Reset form values">Reset</button>
+  <button class="btn-report" id="generateReportBtn" type="button" title="Create a printable report">&#x1F5B6; Generate Report</button>
+</div>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+  <div class="grid">
+
+    <!-- ──── COLUMN 1: Course Info + Reading ──── -->
+    <div class="col">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">Course Info</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="coursename">Course Name</label>
+            <input type="text" id="coursename" placeholder="e.g. ENGL 101 — Introduction to Composition">
+          </div>
+          <div class="field">
+            <label for="coursecredits">Credit Hours</label>
+            <input type="number" id="coursecredits" value="3" min="0.5" max="12" step="0.5">
+          </div>
+          <div class="field">
+            <label for="classweeks">Class Duration (Weeks)</label>
+            <input type="number" id="classweeks" value="15" min="1" max="52">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Reading Assignments</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="weeklypages">Pages Per Week</label>
+            <input type="number" id="weeklypages" value="0" min="0">
+          </div>
+          <hr class="divider">
+          <div class="field">
+            <label for="readingdensity">Page Density</label>
+            <select id="readingdensity">
+              <option value="1">450 Words (Paperback)</option>
+              <option value="2">600 Words (Monograph)</option>
+              <option value="3">750 Words (Textbook)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty">
+              <option value="1">No New Concepts</option>
+              <option value="2">Some New Concepts</option>
+              <option value="3">Many New Concepts</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="readingpurpose">Purpose</label>
+            <select id="readingpurpose">
+              <option value="1">Survey</option>
+              <option value="2">Understand</option>
+              <option value="3">Engage</option>
+            </select>
+          </div>
+          <div class="rate-display">
+            Estimated Reading Rate
+            <span class="rate-value" id="readingRateDisplay">67 pages / hour</span>
+          </div>
+          <label class="check-row" style="margin-top:10px;">
+            <input type="checkbox" id="setreadingrate" aria-controls="readingManual" aria-expanded="false"> Manually adjust rate
+          </label>
+          <div class="manual-section" id="readingManual" hidden aria-hidden="true">
+            <div class="field">
+              <label for="overridepagesperhour">Pages Read Per Hour</label>
+              <input type="number" id="overridepagesperhour" value="10" min="1">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── COLUMN 2: Writing + Videos ──── -->
+    <div class="col">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">Writing Assignments</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="semesterpages">Pages Per Semester</label>
+            <input type="number" id="semesterpages" value="0" min="0">
+          </div>
+          <hr class="divider">
+          <div class="field">
+            <label for="writtendensity">Page Density</label>
+            <select id="writtendensity">
+              <option value="1">250 Words (Double-Spaced)</option>
+              <option value="2">500 Words (Single-Spaced)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="writingpurpose">Genre</label>
+            <select id="writingpurpose">
+              <option value="1">Reflection / Narrative</option>
+              <option value="2">Argument</option>
+              <option value="3">Research</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="draftrevise">Drafting</label>
+            <select id="draftrevise">
+              <option value="1">No Drafting</option>
+              <option value="2">Minimal Drafting</option>
+              <option value="3">Extensive Drafting</option>
+            </select>
+          </div>
+          <div class="rate-display">
+            Estimated Writing Rate
+            <span class="rate-value" id="writingRateDisplay">0.75 hours / page</span>
+          </div>
+          <label class="check-row" style="margin-top:10px;">
+            <input type="checkbox" id="setwritingrate" aria-controls="writingManual" aria-expanded="false"> Manually adjust rate
+          </label>
+          <div class="manual-section" id="writingManual" hidden aria-hidden="true">
+            <div class="field">
+              <label for="overridehoursperwriting">Hours Per Written Page</label>
+              <input type="number" id="overridehoursperwriting" value="0.5" min="0.1" step="0.1">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Videos / Podcasts</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="weeklyvideos">Hours Per Week</label>
+            <input type="number" id="weeklyvideos" value="0" min="0" step="0.5">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── COLUMN 3: Discussion + Exams ──── -->
+    <div class="col">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">Discussion Posts</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="postsperweek">Posts Per Week</label>
+            <input type="number" id="postsperweek" value="0" min="0">
+          </div>
+          <hr class="divider">
+          <div class="field">
+            <label for="postformat">Format</label>
+            <select id="postformat">
+              <option value="1">Text</option>
+              <option value="2">Audio / Video</option>
+            </select>
+          </div>
+          <div id="textPostFields" aria-hidden="false">
+            <div class="field">
+              <label for="postlength_text">Avg. Length (Words)</label>
+              <input type="number" id="postlength_text" value="250" min="0">
+            </div>
+          </div>
+          <div id="avPostFields" hidden aria-hidden="true">
+            <div class="field">
+              <label for="postlength_av">Avg. Length (Minutes)</label>
+              <input type="number" id="postlength_av" value="3" min="0">
+            </div>
+          </div>
+          <div class="rate-display">
+            Estimated Discussion Time
+            <span class="rate-value" id="discussionRateDisplay">0 hours / week</span>
+          </div>
+          <label class="check-row" style="margin-top:10px;">
+            <input type="checkbox" id="setdiscussion" aria-controls="discussionManual" aria-expanded="false"> Manually adjust
+          </label>
+          <div class="manual-section" id="discussionManual" hidden aria-hidden="true">
+            <div class="field">
+              <label for="overridediscussion">Hours Per Week</label>
+              <input type="number" id="overridediscussion" value="1" min="0" step="0.5">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Exams</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="exams">Exams Per Semester</label>
+            <input type="number" id="exams" value="0" min="0">
+          </div>
+          <div class="field">
+            <label for="examhours">Study Hours Per Exam</label>
+            <input type="number" id="examhours" value="5" min="0">
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="takehome" aria-controls="takehomeFields" aria-expanded="false"> Take-Home Exams
+          </label>
+          <div class="conditional" id="takehomeFields" hidden aria-hidden="true">
+            <div class="field" style="margin-top:10px;">
+              <label for="exam_length">Exam Time Limit (Minutes)</label>
+              <input type="number" id="exam_length" value="60" min="0">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── COLUMN 4: Other + Meetings ──── -->
+    <div class="col">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">Other Assignments</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="otherassign"># Per Semester</label>
+            <input type="number" id="otherassign" value="0" min="0">
+          </div>
+          <div class="field">
+            <label for="otherhours">Hours Per Assignment: <strong id="otherHoursVal">0</strong></label>
+            <input type="range" id="otherhours" value="0" min="0" max="50" step="1" style="width:100%;accent-color:var(--tn-orange);">
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="other_engage"> Count as contact hours
+          </label>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">Synchronous Teacher-Led Meetings</div>
+        <div class="card-body">
+          <div class="field">
+            <label for="syncsessions">Live Meetings Per Week</label>
+            <input type="number" id="syncsessions" value="0" min="0">
+          </div>
+          <div class="field">
+            <label for="synclength">Meeting Length (Hours)</label>
+            <input type="number" id="synclength" value="0" min="0" step="0.5">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</main>
+
+<!-- ═══════════ PRINTABLE REPORT ═══════════ -->
+<section class="report-panel" id="reportPanel" hidden aria-live="polite">
+  <div class="report-actions">
+    <button class="btn-report" id="printReportBtn" type="button">&#x1F5B6; Print Report</button>
+    <button class="btn-secondary" id="closeReportBtn" type="button">Close Report</button>
+  </div>
+  <article class="report-page" id="reportContent"></article>
+</section>
+
+<!-- ═══════════ MATH AND APPROACH ═══════════ -->
+<section class="math-approach" id="mathApproach">
+  <details>
+    <summary>Math and Approach</summary>
+    <div class="math-content">
+      <h2>How the Estimate Works</h2>
+      <p>This estimator converts common course activities into expected student hours per week, then compares the result with a credit-hour-based workload target.</p>
+
+      <h3>Overall workload</h3>
+      <div class="math-formula">Total workload = independent workload + contact workload</div>
+      <p>Independent workload includes reading, writing, videos or podcasts, exam study time, take-home exam time, and other assignments unless they are marked as contact hours. Contact workload includes discussion posts, synchronous teacher-led meetings, and other assignments marked as contact hours.</p>
+
+      <h3>Credit-hour target</h3>
+      <div class="math-formula">Target workload = credit hours x 3 hours per week</div>
+      <p>The rating compares the weekly total with that target. For example, a 3-credit course has a target of about 9 hours per week.</p>
+
+      <h3>Reading and writing rates</h3>
+      <p>Reading rates are selected from page density, difficulty, and reading purpose. Writing rates are selected from page density, genre, and drafting expectations. These tables are adapted from the open source Workload Estimator model.</p>
+      <p>For more reading on the assumptions and details behind the 2.0 model, see the <a href="https://cte.rice.edu/workload#howcalculated" target="_blank" rel="noopener noreferrer">estimation details</a>.</p>
+
+      <h3>Activity calculations</h3>
+      <ul>
+        <li>Reading hours = pages per week / selected pages-per-hour rate.</li>
+        <li>Writing hours = selected hours-per-page rate x pages per semester / course weeks.</li>
+        <li>Discussion hours = text words / 250, or audio/video minutes / 3.</li>
+        <li>Exam hours = exams x study hours per exam / course weeks.</li>
+        <li>Take-home exam hours = exam minutes / 60 x number of exams / course weeks.</li>
+        <li>Other assignment hours = number of assignments x hours per assignment / course weeks.</li>
+        <li>Synchronous teacher-led meeting hours = meetings per week x meeting length.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <div class="cc-badge">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">
+      <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png" alt="CC BY-NC-SA 4.0">
+    </a>
+  </div>
+  <br>
+  Based on the open source code from:
+  <a href="https://cat.wfu.edu/resources/workload2/" target="_blank" rel="noopener noreferrer">Workload Estimator 2.0</a>
+  <span class="separator">|</span>
+  <a href="https://digitallearning.utk.edu/support/faculty-support/" target="_blank" rel="noopener noreferrer">UTK Digital Learning Faculty Support</a>
+  <br>
+  Workload Estimator 3.1 &mdash; Updated by Digital Learning at the University of Tennessee, 2026
+</footer>
+
+<script>
+// Data tables from the original R source.
+const pagesperhour = {
+  1: { 1: { 1:67, 2:50, 3:40 }, 2: { 1:33, 2:25, 3:20 }, 3: { 1:17, 2:13, 3:10 } },
+  2: { 1: { 1:47, 2:35, 3:28 }, 2: { 1:24, 2:18, 3:14 }, 3: { 1:12, 2:9,  3:7  } },
+  3: { 1: { 1:33, 2:25, 3:20 }, 2: { 1:17, 2:13, 3:10 }, 3: { 1:9,  2:7,  3:5  } }
+};
+
+const hoursperwriting = {
+  1: { 1: { 1:0.75, 2:1.5,  3:3   }, 2: { 1:1,   2:2,   3:4   }, 3: { 1:1.25, 2:2.5, 3:5   } },
+  2: { 1: { 1:1.5,  2:3,    3:6   }, 2: { 1:2,   2:4,   3:8   }, 3: { 1:2.5,  2:5,   3:10  } }
+};
+
+const $ = id => document.getElementById(id);
+
+function numberValue(id, fallback = 0) {
+  const el = $(id);
+  if (!el) return fallback;
+
+  const raw = Number.parseFloat(el.value);
+  let value = Number.isFinite(raw) ? raw : fallback;
+  const min = Number.parseFloat(el.min);
+  const max = Number.parseFloat(el.max);
+
+  if (Number.isFinite(min) && value < min) value = min;
+  if (Number.isFinite(max) && value > max) value = max;
+
+  const invalid = el.value !== '' && !el.validity.valid;
+  el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+
+  return value;
+}
+
+function selectedText(id) {
+  const el = $(id);
+  return el && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '';
+}
+
+function round2(n) {
+  return (Math.round((Number.isFinite(n) ? n : 0) * 100) / 100).toFixed(2);
+}
+
+function round1(n) {
+  const value = Math.round((Number.isFinite(n) ? n : 0) * 10) / 10;
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function setResult(id, value) {
+  const el = $(id);
+  el.textContent = round2(value);
+
+  const unit = document.createElement('span');
+  unit.className = 'unit';
+  unit.textContent = 'hrs/wk';
+  el.appendChild(unit);
+}
+
+function setSectionState(sectionId, triggerId, open) {
+  const section = $(sectionId);
+  const trigger = $(triggerId);
+  section.hidden = !open;
+  section.classList.toggle('open', open);
+  section.setAttribute('aria-hidden', String(!open));
+  trigger.setAttribute('aria-expanded', String(open));
+}
+
+function setPostFormatFields() {
+  const isText = $('postformat').value === '1';
+  $('textPostFields').hidden = !isText;
+  $('textPostFields').setAttribute('aria-hidden', String(!isText));
+  $('avPostFields').hidden = isText;
+  $('avPostFields').setAttribute('aria-hidden', String(isText));
+}
+
+function syncConditionalControls() {
+  setSectionState('readingManual', 'setreadingrate', $('setreadingrate').checked);
+  setSectionState('writingManual', 'setwritingrate', $('setwritingrate').checked);
+  setSectionState('discussionManual', 'setdiscussion', $('setdiscussion').checked);
+  setSectionState('takehomeFields', 'takehome', $('takehome').checked);
+  setPostFormatFields();
+  $('otherHoursVal').textContent = numberValue('otherhours');
+}
+
+function getReadingRate() {
+  if ($('setreadingrate').checked) return numberValue('overridepagesperhour', 10);
+  return pagesperhour[$('difficulty').value][$('readingpurpose').value][$('readingdensity').value];
+}
+
+function getWritingRate() {
+  if ($('setwritingrate').checked) return numberValue('overridehoursperwriting', 0.5);
+  return hoursperwriting[$('writtendensity').value][$('draftrevise').value][$('writingpurpose').value];
+}
+
+function getDiscussionHours() {
+  if ($('setdiscussion').checked) return numberValue('overridediscussion');
+
+  const posts = numberValue('postsperweek');
+  if ($('postformat').value === '1') {
+    return (numberValue('postlength_text') * posts) / 250;
+  }
+
+  return (numberValue('postlength_av') * posts) / 3;
+}
+
+function getGuidance(data) {
+  if (data.total <= 0) {
+    return { visible: false, level: 'on-target', title: '', message: '' };
+  }
+
+  const target = data.targetHours;
+  const targetText = `${round1(target)} hrs/wk for a ${round1(data.credits)}-credit course`;
+
+  if (data.total < target * 2 / 3) {
+    return {
+      visible: true,
+      level: 'under',
+      title: 'Light Workload',
+      message: `Below typical expectations (${targetText}).`
+    };
+  }
+  if (data.total <= target * 4 / 3) {
+    return {
+      visible: true,
+      level: 'on-target',
+      title: 'On Target',
+      message: `Within the expected range (${targetText}).`
+    };
+  }
+  if (data.total <= target * 5 / 3) {
+    return {
+      visible: true,
+      level: 'over',
+      title: 'Above Average',
+      message: `Above the typical expectation (${targetText}). Consider whether this is intentional.`
+    };
+  }
+
+  return {
+    visible: true,
+    level: 'heavy',
+    title: 'Heavy Workload',
+    message: `Significantly above the typical expectation (${targetText}). Students may struggle to keep up.`
+  };
+}
+
+function getWorkload() {
+  const weeks = numberValue('classweeks', 15);
+  const credits = numberValue('coursecredits', 3);
+  const readingRate = getReadingRate() || 1;
+  const writingRate = getWritingRate();
+  const discussionHrs = getDiscussionHours();
+  const exams = numberValue('exams');
+  const otherTotal = numberValue('otherassign') * numberValue('otherhours');
+  const otherContactTotal = $('other_engage').checked ? otherTotal : 0;
+  const otherIndependentTotal = $('other_engage').checked ? 0 : otherTotal;
+
+  const readingHrs = numberValue('weeklypages') / readingRate;
+  const writingHrs = (writingRate * numberValue('semesterpages')) / weeks;
+  const examStudyHrs = (exams * numberValue('examhours')) / weeks;
+  const takehomeHrs = $('takehome').checked ? ((numberValue('exam_length') / 60) * exams) / weeks : 0;
+  const videoHrs = numberValue('weeklyvideos');
+  const meetingHrs = numberValue('syncsessions') * numberValue('synclength');
+  const otherIndependentHrs = otherIndependentTotal / weeks;
+  const otherContactHrs = otherContactTotal / weeks;
+
+  const independent = readingHrs + writingHrs + examStudyHrs + videoHrs + otherIndependentHrs + takehomeHrs;
+  const contact = discussionHrs + meetingHrs + otherContactHrs;
+  const total = independent + contact;
+
+  const data = {
+    courseName: $('coursename').value.trim() || 'Untitled Course',
+    weeks,
+    credits,
+    targetHours: credits * 3,
+    total,
+    independent,
+    contact,
+    readingRate,
+    writingRate,
+    discussionHrs,
+    readingHrs,
+    writingHrs,
+    examStudyHrs,
+    takehomeHrs,
+    otherHrs: otherTotal / weeks,
+    videoHrs,
+    meetingHrs,
+    reading: {
+      pages: numberValue('weeklypages'),
+      density: selectedText('readingdensity'),
+      difficulty: selectedText('difficulty'),
+      purpose: selectedText('readingpurpose')
+    },
+    writing: {
+      pages: numberValue('semesterpages'),
+      density: selectedText('writtendensity'),
+      genre: selectedText('writingpurpose'),
+      drafting: selectedText('draftrevise')
+    },
+    discussion: {
+      posts: numberValue('postsperweek'),
+      format: selectedText('postformat'),
+      length: $('postformat').value === '1'
+        ? `${round1(numberValue('postlength_text'))} words`
+        : `${round1(numberValue('postlength_av'))} minutes`
+    },
+    exams: {
+      count: exams,
+      studyHours: numberValue('examhours'),
+      takeHome: $('takehome').checked,
+      takeHomeMinutes: numberValue('exam_length')
+    },
+    other: {
+      count: numberValue('otherassign'),
+      hours: numberValue('otherhours'),
+      classification: $('other_engage').checked ? 'Contact hours' : 'Independent'
+    },
+    meetings: {
+      count: numberValue('syncsessions'),
+      length: numberValue('synclength')
+    }
+  };
+
+  data.guidance = getGuidance(data);
+  return data;
+}
+
+function updateGuidance(data) {
+  const box = $('guidanceBox');
+  if (!data.guidance.visible) {
+    box.className = 'rating-line';
+    box.textContent = '';
+
+    const label = document.createElement('span');
+    label.className = 'rating-label';
+    label.textContent = 'Rating:';
+
+    const status = document.createElement('span');
+    status.className = 'rating-status';
+    status.textContent = ' No Data';
+
+    box.appendChild(label);
+    box.appendChild(status);
+    return;
+  }
+
+  box.className = `rating-line ${data.guidance.level}`;
+  box.textContent = '';
+
+  const label = document.createElement('span');
+  label.className = 'rating-label';
+  label.textContent = 'Rating: ';
+
+  const title = document.createElement('span');
+  title.className = 'rating-status';
+  title.textContent = data.guidance.title;
+
+  box.appendChild(label);
+  box.appendChild(title);
+  box.appendChild(document.createTextNode(` - ${data.guidance.message}`));
+}
+
+function resetEstimator() {
+  const defaults = {
+    coursename: '',
+    coursecredits: '3',
+    classweeks: '15',
+    weeklypages: '0',
+    readingdensity: '1',
+    difficulty: '1',
+    readingpurpose: '1',
+    semesterpages: '0',
+    writtendensity: '1',
+    writingpurpose: '1',
+    draftrevise: '1',
+    weeklyvideos: '0',
+    postsperweek: '0',
+    postformat: '1',
+    postlength_text: '250',
+    postlength_av: '3',
+    exams: '0',
+    examhours: '5',
+    exam_length: '60',
+    otherassign: '0',
+    otherhours: '0',
+    syncsessions: '0',
+    synclength: '0',
+    overridepagesperhour: '10',
+    overridehoursperwriting: '0.5',
+    overridediscussion: '1'
+  };
+
+  Object.entries(defaults).forEach(([id, value]) => {
+    const el = $(id);
+    if (el) {
+      el.value = value;
+      el.setAttribute('aria-invalid', 'false');
+    }
+  });
+
+  ['setreadingrate', 'setwritingrate', 'setdiscussion', 'takehome', 'other_engage'].forEach(id => {
+    const el = $(id);
+    if (el) el.checked = false;
+  });
+
+  closeReport();
+  calculate();
+}
+
+function calculate() {
+  syncConditionalControls();
+
+  const data = getWorkload();
+  $('readingRateDisplay').textContent = `${round1(data.readingRate)} pages / hour`;
+  $('writingRateDisplay').textContent = `${round2(data.writingRate)} hours / page`;
+  $('discussionRateDisplay').textContent = `${round2(data.discussionHrs)} hours / week`;
+
+  setResult('resultTotal', data.total);
+  setResult('resultIndependent', data.independent);
+  setResult('resultContact', data.contact);
+  updateGuidance(data);
+}
+
+function reportRows(rows) {
+  return rows.map(([label, value]) => (
+    `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`
+  )).join('');
+}
+
+function reportSection(title, rows, total) {
+  return `
+    <h2>${escapeHtml(title)}</h2>
+    <table class="detail-table">${reportRows(rows)}</table>
+    <div class="section-total">${escapeHtml(total)}</div>
+  `;
+}
+
+function buildReportHtml(data) {
+  const today = new Date().toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  const guidance = data.guidance.visible
+    ? `<div class="guidance-line">Rating: ${escapeHtml(data.guidance.title)} - ${escapeHtml(data.guidance.message)}</div>`
+    : '<div class="guidance-line">Rating: No Data</div>';
+
+  return `
+    <div class="report-header-block">
+      <h1>Course Workload Estimate</h1>
+      <div class="course-label">${escapeHtml(data.courseName)}</div>
+      <div class="report-meta">Generated ${escapeHtml(today)} &bull; ${escapeHtml(round1(data.credits))} credit hours &bull; ${escapeHtml(round1(data.weeks))}-week term</div>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-row total">
+        <span>Total Workload</span>
+        <span>${escapeHtml(round2(data.total))} hrs/wk</span>
+      </div>
+      <div class="summary-row">
+        <span>Independent</span>
+        <span>${escapeHtml(round2(data.independent))} hrs/wk</span>
+      </div>
+      <div class="summary-row">
+        <span>Contact</span>
+        <span>${escapeHtml(round2(data.contact))} hrs/wk</span>
+      </div>
+      <div class="summary-row">
+        <span>Target Range Basis</span>
+        <span>${escapeHtml(round1(data.targetHours))} hrs/wk</span>
+      </div>
+      ${guidance}
+    </div>
+
+    ${reportSection('Reading Assignments', [
+      ['Pages per week', round1(data.reading.pages)],
+      ['Page density', data.reading.density],
+      ['Difficulty', data.reading.difficulty],
+      ['Purpose', data.reading.purpose],
+      ['Reading rate', `${round1(data.readingRate)} pages/hr`]
+    ], `${round2(data.readingHrs)} hrs/wk`)}
+
+    ${reportSection('Writing Assignments', [
+      ['Pages per semester', round1(data.writing.pages)],
+      ['Page density', data.writing.density],
+      ['Genre', data.writing.genre],
+      ['Drafting', data.writing.drafting],
+      ['Writing rate', `${round2(data.writingRate)} hrs/page`]
+    ], `${round2(data.writingHrs)} hrs/wk`)}
+
+    ${reportSection('Discussion Posts', [
+      ['Posts per week', round1(data.discussion.posts)],
+      ['Format', data.discussion.format],
+      ['Average length', data.discussion.length]
+    ], `${round2(data.discussionHrs)} hrs/wk`)}
+
+    ${reportSection('Videos / Podcasts', [
+      ['Hours per week', round1(data.videoHrs)]
+    ], `${round2(data.videoHrs)} hrs/wk`)}
+
+    ${reportSection('Exams', [
+      ['Exams per semester', round1(data.exams.count)],
+      ['Study hours per exam', round1(data.exams.studyHours)],
+      ['Take-home exam time', data.exams.takeHome ? `${round1(data.exams.takeHomeMinutes)} minutes each` : 'None']
+    ], `${round2(data.examStudyHrs + data.takehomeHrs)} hrs/wk`)}
+
+    ${reportSection('Other Assignments', [
+      ['Assignments per semester', round1(data.other.count)],
+      ['Hours per assignment', round1(data.other.hours)],
+      ['Classification', data.other.classification]
+    ], `${round2(data.otherHrs)} hrs/wk`)}
+
+    ${reportSection('Synchronous Teacher-Led Meetings', [
+      ['Meetings per week', round1(data.meetings.count)],
+      ['Meeting length', `${round1(data.meetings.length)} hours`]
+    ], `${round2(data.meetingHrs)} hrs/wk`)}
+
+    <div class="footer-report">
+      Based on the open source code from:
+      <a href="https://cat.wfu.edu/resources/workload2/" target="_blank" rel="noopener noreferrer">Workload Estimator 2.0</a><br>
+      <a href="https://digitallearning.utk.edu/support/faculty-support/" target="_blank" rel="noopener noreferrer">UTK Digital Learning Faculty Support</a><br>
+      Workload Estimator 3.1 &mdash; Updated by Digital Learning at the University of Tennessee, 2026<br>
+      Licensed under CC BY-NC-SA 4.0
+    </div>
+  `;
+}
+
+function generateReport() {
+  const data = getWorkload();
+  $('reportContent').innerHTML = buildReportHtml(data);
+  $('reportPanel').hidden = false;
+  $('reportPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeReport() {
+  $('reportPanel').hidden = true;
+  $('reportContent').textContent = '';
+}
+
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('input', calculate);
+  el.addEventListener('change', calculate);
+});
+
+$('generateReportBtn').addEventListener('click', generateReport);
+$('resetBtn').addEventListener('click', resetEstimator);
+$('printReportBtn').addEventListener('click', () => window.print());
+$('closeReportBtn').addEventListener('click', closeReport);
+
+window.generateReport = generateReport;
+calculate();
+</script>
+</body>
+</html>
